@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Algebra Quest — Ecuaciones de 2º Grado</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0e17;
+    --paper: #fffcf0;
+    --cream: #f5f0e0;
+    --gold: #e8a30a;
+    --gold-light: #ffd966;
+    --red: #e03c3c;
+    --green: #2a9d5c;
+    --blue: #1a5fb4;
+    --blue-light: #d0e4ff;
+    --shadow: rgba(15,14,23,0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Notebook paper lines background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(
+        transparent, transparent 31px,
+        rgba(100,140,200,0.12) 31px, rgba(100,140,200,0.12) 32px
+      ),
+      linear-gradient(90deg, transparent 48px, rgba(220,80,80,0.12) 48px, rgba(220,80,80,0.12) 50px, transparent 50px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ---- HEADER ---- */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 28px 32px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    letter-spacing: -1px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-badge {
+    background: var(--gold);
+    color: var(--ink);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 2px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    vertical-align: middle;
+  }
+
+  .hud {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+  }
+  .hud-item {
+    text-align: center;
+  }
+  .hud-label {
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.6;
+    font-family: 'Space Mono', monospace;
+  }
+  .hud-value {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  /* ---- MAIN ---- */
+  main {
+    position: relative;
+    z-index: 5;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+
+  /* ---- SCREEN: START ---- */
+  #screen-start {
+    text-align: center;
+    padding: 60px 20px;
+  }
+  #screen-start h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  #screen-start p {
+    font-size: 1.1rem;
+    color: #444;
+    max-width: 500px;
+    margin: 0 auto 40px;
+    font-weight: 300;
+    line-height: 1.7;
+  }
+
+  .categories {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 36px;
+    text-align: left;
+  }
+  .category-card {
+    border: 2.5px solid var(--ink);
+    border-radius: 4px;
+    padding: 20px;
+    cursor: pointer;
+    background: white;
+    transition: all 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .category-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--ink);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .category-card:hover {
+    transform: translate(-3px,-3px);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  .category-card.selected {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .category-card.selected .cat-icon { filter: invert(1); }
+  .cat-icon { font-size: 1.8rem; margin-bottom: 8px; display: block; }
+  .cat-title { font-weight: 800; font-size: 0.95rem; margin-bottom: 4px; }
+  .cat-desc { font-size: 0.8rem; opacity: 0.65; line-height: 1.5; }
+
+  /* ---- BUTTONS ---- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 32px;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: 0.5px;
+    border: 2.5px solid var(--ink);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+  }
+  .btn-primary {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .btn-primary:hover {
+    background: var(--gold);
+    color: var(--ink);
+    transform: translate(-2px,-2px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--ink);
+  }
+  .btn-secondary:hover {
+    background: var(--cream);
+    transform: translate(-2px,-2px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .btn-check {
+    background: var(--blue);
+    color: white;
+    border-color: var(--blue);
+    font-size: 1rem;
+  }
+  .btn-check:hover {
+    background: #1248a0;
+    border-color: #1248a0;
+    transform: translate(-2px,-2px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  /* ---- SCREEN: GAME ---- */
+  #screen-game { display: none; }
+
+  .progress-bar-wrap {
+    height: 8px;
+    background: var(--cream);
+    border: 2px solid var(--ink);
+    border-radius: 2px;
+    margin-bottom: 32px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--gold);
+    transition: width 0.4s cubic-bezier(.4,0,.2,1);
+  }
+
+  .question-card {
+    border: 3px solid var(--ink);
+    border-radius: 6px;
+    background: white;
+    overflow: hidden;
+    box-shadow: 6px 6px 0 var(--ink);
+    animation: slideIn 0.35s cubic-bezier(.4,0,.2,1);
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .qcard-header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .qcard-meta {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    opacity: 0.7;
+  }
+  .qcard-type-badge {
+    background: var(--gold);
+    color: var(--ink);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 2px;
+    letter-spacing: 1px;
+  }
+
+  .qcard-body { padding: 28px 28px 20px; }
+
+  .problem-text {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: #222;
+    margin-bottom: 20px;
+    font-weight: 300;
+  }
+
+  .equation-display {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--ink);
+    text-align: center;
+    padding: 20px;
+    background: var(--cream);
+    border: 2px dashed rgba(0,0,0,0.2);
+    border-radius: 4px;
+    margin: 16px 0 24px;
+    letter-spacing: 1px;
+  }
+
+  /* Multiple choice */
+  .choices-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .choice-btn {
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    padding: 14px 18px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.95rem;
+    cursor: pointer;
+    background: white;
+    text-align: left;
+    transition: all 0.12s;
+    position: relative;
+  }
+  .choice-btn:hover:not(:disabled) {
+    background: var(--blue-light);
+    border-color: var(--blue);
+    transform: translate(-2px,-2px);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .choice-btn.correct {
+    background: #d4edda;
+    border-color: var(--green);
+    color: var(--green);
+    font-weight: 700;
+  }
+  .choice-btn.wrong {
+    background: #fde8e8;
+    border-color: var(--red);
+    color: var(--red);
+    font-weight: 700;
+  }
+  .choice-btn:disabled { cursor: default; }
+
+  /* Input answer */
+  .answer-input-wrap {
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+    margin-bottom: 16px;
+  }
+  .answer-input {
+    flex: 1;
+    border: 2.5px solid var(--ink);
+    border-radius: 4px;
+    padding: 14px 18px;
+    font-family: 'Space Mono', monospace;
+    font-size: 1.1rem;
+    background: white;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .answer-input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(26,95,180,0.15);
+  }
+  .answer-input.correct { border-color: var(--green); background: #d4edda; }
+  .answer-input.wrong   { border-color: var(--red);   background: #fde8e8; }
+
+  .hint-text {
+    font-size: 0.82rem;
+    color: #666;
+    margin-bottom: 16px;
+    font-family: 'Space Mono', monospace;
+    padding: 8px 14px;
+    background: #fffbe6;
+    border-left: 3px solid var(--gold);
+    border-radius: 0 4px 4px 0;
+  }
+
+  /* Feedback */
+  .feedback-box {
+    margin-top: 20px;
+    padding: 16px 20px;
+    border-radius: 4px;
+    border: 2px solid;
+    display: none;
+    animation: fadeIn 0.25s;
+  }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+  .feedback-box.correct { border-color: var(--green); background: #d4edda; color: #1a6035; }
+  .feedback-box.wrong   { border-color: var(--red);   background: #fde8e8; color: #9b2020; }
+  .feedback-box h4 { font-weight: 800; margin-bottom: 6px; font-size: 1rem; }
+  .feedback-box p  { font-size: 0.9rem; line-height: 1.6; font-family: 'Space Mono', monospace; }
+
+  .qcard-footer {
+    padding: 16px 28px 24px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    border-top: 1px solid rgba(0,0,0,0.08);
+    background: #fafafa;
+  }
+
+  /* ---- SCREEN: RESULT ---- */
+  #screen-result { display: none; text-align: center; padding: 40px 20px; }
+  .result-trophy {
+    font-size: 6rem;
+    margin-bottom: 16px;
+    animation: bounce 0.8s cubic-bezier(.36,.07,.19,.97);
+  }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    30% { transform: translateY(-30px); }
+    60% { transform: translateY(-12px); }
+  }
+  .result-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 3rem;
+    margin-bottom: 8px;
+  }
+  .result-score-big {
+    font-family: 'Space Mono', monospace;
+    font-size: 4rem;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+    margin: 20px 0 8px;
+  }
+  .result-label {
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    opacity: 0.5;
+    font-family: 'Space Mono', monospace;
+  }
+  .result-breakdown {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin: 30px 0 40px;
+  }
+  .result-stat {
+    border: 2.5px solid var(--ink);
+    border-radius: 4px;
+    padding: 16px 28px;
+    background: white;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .result-stat-num { font-family: 'Space Mono', monospace; font-size: 2rem; font-weight: 700; }
+  .result-stat-lbl { font-size: 0.75rem; letter-spacing: 1px; opacity: 0.6; text-transform: uppercase; }
+
+  /* Stars */
+  .stars { font-size: 2.5rem; margin: 16px 0; letter-spacing: 8px; }
+
+  /* Confetti */
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    pointer-events: none;
+    z-index: 9999;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(-20px) rotate(0deg); opacity:1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity:0; }
+  }
+
+  /* Timer */
+  .timer-ring {
+    width: 44px; height: 44px;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .timer-ring svg { position: absolute; top:0; left:0; transform: rotate(-90deg); }
+  .timer-val {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--gold);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Step hint */
+  .steps-section {
+    margin-top: 12px;
+    background: #f9f5e8;
+    border: 1.5px solid #d4b96a;
+    border-radius: 4px;
+    padding: 14px 18px;
+  }
+  .steps-section h5 {
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    color: #996600;
+    font-family: 'Space Mono', monospace;
+  }
+  .steps-section ol { padding-left: 18px; }
+  .steps-section li {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.9;
+    color: #4a3800;
+  }
+
+  .hidden { display: none !important; }
+
+  /* ---- LIVES ---- */
+  .lives-display { font-size: 1.2rem; letter-spacing: 4px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <span>Álgebra Quest</span>
+    <span class="logo-badge">2° Grado</span>
+  </div>
+  <div class="hud" id="hud" style="display:none">
+    <div class="hud-item">
+      <div class="hud-label">Puntos</div>
+      <div class="hud-value" id="hud-score">0</div>
+    </div>
+    <div class="hud-item">
+      <div class="hud-label">Vidas</div>
+      <div class="lives-display" id="hud-lives">❤️❤️❤️</div>
+    </div>
+    <div class="hud-item">
+      <div class="hud-label">Tiempo</div>
+      <div class="timer-ring">
+        <svg width="44" height="44" viewBox="0 0 44 44">
+          <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="4"/>
+          <circle id="timer-circle" cx="22" cy="22" r="18" fill="none" stroke="#e8a30a" stroke-width="4"
+                  stroke-dasharray="113" stroke-dashoffset="0" stroke-linecap="round"/>
+        </svg>
+        <span class="timer-val" id="hud-time">30</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- SCREEN: START -->
+  <div id="screen-start">
+    <h1>Domina las<br><em>Ecuaciones de 2° Grado</em></h1>
+    <p>Resuelve ecuaciones completas, incompletas y con fracciones. ¡Gana puntos y demuestra tu nivel!</p>
+
+    <div class="categories">
+      <div class="category-card selected" data-cat="completas" onclick="selectCat(this)">
+        <span class="cat-icon">📐</span>
+        <div class="cat-title">Ecuaciones Completas</div>
+        <div class="cat-desc">ax² + bx + c = 0<br>Usa la fórmula general</div>
+      </div>
+      <div class="category-card" data-cat="incompletas" onclick="selectCat(this)">
+        <span class="cat-icon">✂️</span>
+        <div class="cat-title">Incompletas</div>
+        <div class="cat-desc">Tipo 1 (c=0) y Tipo 2 (b=0)<br>Factor común o raíz directa</div>
+      </div>
+      <div class="category-card" data-cat="fracciones" onclick="selectCat(this)">
+        <span class="cat-icon">➗</span>
+        <div class="cat-title">Con Fracciones</div>
+        <div class="cat-desc">Quitar denominadores con m.c.m.</div>
+      </div>
+      <div class="category-card" data-cat="mixto" onclick="selectCat(this)">
+        <span class="cat-icon">🎲</span>
+        <div class="cat-title">Modo Mixto</div>
+        <div class="cat-desc">Todo tipo de ecuaciones<br>¡Máximo desafío!</div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="startGame()">▶ &nbsp;Comenzar Partida</button>
+  </div>
+
+  <!-- SCREEN: GAME -->
+  <div id="screen-game">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+    </div>
+
+    <div class="question-card" id="question-card">
+      <div class="qcard-header">
+        <span class="qcard-meta" id="q-counter">Pregunta 1 / 8</span>
+        <span class="qcard-type-badge" id="q-type-badge">Completa</span>
+      </div>
+      <div class="qcard-body" id="qcard-body">
+        <!-- Filled by JS -->
+      </div>
+      <div class="qcard-footer">
+        <button class="btn btn-secondary hidden" id="btn-hint" onclick="showHint()">💡 Pista</button>
+        <button class="btn btn-check" id="btn-check" onclick="checkAnswer()">Comprobar →</button>
+        <button class="btn btn-primary hidden" id="btn-next" onclick="nextQuestion()">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN: RESULT -->
+  <div id="screen-result">
+    <div class="result-trophy" id="result-trophy">🏆</div>
+    <div class="result-title" id="result-title">¡Bien hecho!</div>
+    <div class="stars" id="result-stars">⭐⭐⭐</div>
+    <div class="result-score-big" id="result-score">0</div>
+    <div class="result-label">puntos totales</div>
+    <div class="result-breakdown">
+      <div class="result-stat">
+        <div class="result-stat-num" id="res-correct">0</div>
+        <div class="result-stat-lbl">Correctas</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-num" id="res-wrong">0</div>
+        <div class="result-stat-lbl">Incorrectas</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-num" id="res-time">0s</div>
+        <div class="result-stat-lbl">Tiempo total</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="restartGame()" style="margin-right:12px">↺ &nbsp;Jugar de nuevo</button>
+    <button class="btn btn-secondary" onclick="goHome()">☰ &nbsp;Menú</button>
+  </div>
+
+</main>
+
+<script>
+// =============================================
+// QUESTION BANK
+// =============================================
+const allQuestions = [
+
+  // === COMPLETAS ===
+  {
+    cat: 'completas',
+    type: 'Completa',
+    kind: 'mc',
+    problem: 'Resuelve la siguiente ecuación de segundo grado completa. Identifica a, b y c, luego aplica la fórmula general.',
+    eq: 'x² - 5x + 6 = 0',
+    choices: ['x₁=2, x₂=3', 'x₁=-2, x₂=-3', 'x₁=1, x₂=6', 'x₁=-1, x₂=6'],
+    correct: 0,
+    feedback: {
+      ok:  'Correcto. a=1, b=-5, c=6. Δ=25-24=1. x=(5±1)/2 → x₁=3, x₂=2.',
+      err: 'Recuerda: a=1, b=-5, c=6. Δ=b²-4ac=25-24=1. x=(5±1)/2 → x₁=3, x₂=2.',
+    },
+    steps: ['Identifica: a=1, b=-5, c=6','Calcula Δ = (-5)² - 4(1)(6) = 25-24 = 1','x = (5 ± √1) / 2','x₁ = (5+1)/2 = 3   x₂ = (5-1)/2 = 2'],
+    points: 100,
+  },
+  {
+    cat: 'completas',
+    type: 'Completa',
+    kind: 'mc',
+    problem: '¿Cuántas soluciones reales tiene la siguiente ecuación? Calcula primero el discriminante.',
+    eq: '2x² + 3x + 5 = 0',
+    choices: ['Dos soluciones reales', 'Una solución doble', 'Sin solución real', 'Infinitas soluciones'],
+    correct: 2,
+    feedback: {
+      ok:  '¡Exacto! Δ = 9 - 40 = -31 < 0. Discriminante negativo → sin soluciones reales.',
+      err: 'Δ = b²-4ac = 3²-4(2)(5) = 9-40 = -31. Como Δ<0, no hay soluciones reales.',
+    },
+    steps: ['a=2, b=3, c=5','Δ = 3² - 4·2·5 = 9 - 40 = -31','Como Δ < 0 → sin soluciones reales'],
+    points: 100,
+  },
+  {
+    cat: 'completas',
+    type: 'Completa',
+    kind: 'input',
+    problem: 'Resuelve y escribe la solución positiva (la mayor). Si es fracción, escríbela como a/b.',
+    eq: '2x² - 7x + 3 = 0',
+    hint: 'a=2, b=-7, c=3. Calcula Δ = 49 - 24 = 25.',
+    correct: '3',
+    altCorrect: ['3.0'],
+    feedback: {
+      ok:  'Perfecto. Δ=49-24=25. x=(7±5)/4 → x₁=3, x₂=1/2. La mayor es 3.',
+      err: 'Δ = (-7)²-4(2)(3) = 49-24 = 25. x = (7±5)/4 → x₁=3, x₂=0.5. La mayor es 3.',
+    },
+    steps: ['a=2, b=-7, c=3','Δ = 49 - 24 = 25','x = (7±√25)/4 = (7±5)/4','x₁=(7+5)/4=3   x₂=(7-5)/4=1/2'],
+    points: 130,
+  },
+  {
+    cat: 'completas',
+    type: 'Completa',
+    kind: 'mc',
+    problem: 'La siguiente ecuación tiene discriminante igual a cero. ¿Cuál es la solución doble?',
+    eq: 'x² - 6x + 9 = 0',
+    choices: ['x = 3', 'x = -3', 'x = 6', 'x = ±3'],
+    correct: 0,
+    feedback: {
+      ok:  'Correcto. Δ = 36-36 = 0. x = 6/2 = 3. Solución doble: x=3.',
+      err: 'Δ = (-6)²-4(1)(9) = 36-36 = 0. Solución doble: x = -b/2a = 6/2 = 3.',
+    },
+    steps: ['a=1, b=-6, c=9','Δ = 36 - 36 = 0','x = -b/2a = 6/2 = 3 (solución doble)'],
+    points: 100,
+  },
+
+  // === INCOMPLETAS ===
+  {
+    cat: 'incompletas',
+    type: 'Incompleta Tipo 1',
+    kind: 'mc',
+    problem: 'Ecuación sin término independiente (c = 0). Saca x como factor común.',
+    eq: '4x² - 8x = 0',
+    choices: ['x₁=0, x₂=2', 'x₁=0, x₂=-2', 'x₁=2, x₂=-2', 'x₁=4, x₂=8'],
+    correct: 0,
+    feedback: {
+      ok:  'Genial. 4x(x-2)=0 → x=0 o x=2. Siempre hay una solución x=0.',
+      err: 'Factor común: 4x(x-2)=0. Propiedad del cero: x=0 o x-2=0 → x=2.',
+    },
+    steps: ['4x² - 8x = 0','Factor común 4x: 4x(x - 2) = 0','x = 0  o  x - 2 = 0','x₁ = 0   x₂ = 2'],
+    points: 100,
+  },
+  {
+    cat: 'incompletas',
+    type: 'Incompleta Tipo 1',
+    kind: 'input',
+    problem: 'Resuelve y escribe la solución no nula (la distinta de cero).',
+    eq: '5x² + 15x = 0',
+    hint: 'Saca 5x como factor común. Una solución siempre es x=0.',
+    correct: '-3',
+    altCorrect: ['-3.0'],
+    feedback: {
+      ok:  '¡Perfecto! 5x(x+3)=0 → x=0 o x+3=0 → x=-3.',
+      err: '5x(x+3)=0 → x=0 o x=-3. La solución no nula es x=-3.',
+    },
+    steps: ['5x² + 15x = 0','Factor común 5x: 5x(x + 3) = 0','x = 0  o  x + 3 = 0','x₁ = 0   x₂ = -3'],
+    points: 110,
+  },
+  {
+    cat: 'incompletas',
+    type: 'Incompleta Tipo 2',
+    kind: 'mc',
+    problem: 'Ecuación sin término lineal (b = 0). Despeja x² y aplica raíz cuadrada.',
+    eq: '3x² - 27 = 0',
+    choices: ['x = ±3', 'x = ±9', 'x = 3', 'x = ±√3'],
+    correct: 0,
+    feedback: {
+      ok:  'Correcto. 3x²=27 → x²=9 → x=±√9=±3.',
+      err: '3x²=27 → x²=27/3=9 → x=±√9=±3. Las dos soluciones son 3 y -3.',
+    },
+    steps: ['3x² - 27 = 0','Despeja: 3x² = 27','x² = 9','x = ±√9 = ±3'],
+    points: 100,
+  },
+  {
+    cat: 'incompletas',
+    type: 'Incompleta Tipo 2',
+    kind: 'input',
+    problem: 'Resuelve y escribe la solución positiva.',
+    eq: '2x² - 50 = 0',
+    hint: 'Despeja x²: 2x² = 50 → x² = 25.',
+    correct: '5',
+    altCorrect: ['5.0'],
+    feedback: {
+      ok:  'Muy bien. x²=25 → x=±5. La positiva es 5.',
+      err: '2x²=50 → x²=25 → x=±5. La solución positiva es 5.',
+    },
+    steps: ['2x² = 50','x² = 25','x = ±√25 = ±5','La positiva: x = 5'],
+    points: 110,
+  },
+
+  // === FRACCIONES ===
+  {
+    cat: 'fracciones',
+    type: 'Con Fracciones',
+    kind: 'mc',
+    problem: 'Para resolver esta ecuación, primero elimina los denominadores multiplicando ambos lados por el m.c.m.',
+    eq: 'x/2 + x/3 = 5',
+    choices: ['x = 6', 'x = 5', 'x = 10', 'x = 3'],
+    correct: 0,
+    feedback: {
+      ok:  '¡Exacto! m.c.m.(2,3)=6. Multiplicando: 3x+2x=30 → 5x=30 → x=6.',
+      err: 'm.c.m.(2,3)=6. Multiplicamos todo por 6: 3x+2x=30 → 5x=30 → x=6.',
+    },
+    steps: ['m.c.m.(2,3) = 6','Multiplicar por 6: 6·(x/2) + 6·(x/3) = 6·5','3x + 2x = 30','5x = 30 → x = 6'],
+    points: 120,
+  },
+  {
+    cat: 'fracciones',
+    type: 'Con Fracciones',
+    kind: 'mc',
+    problem: 'Elimina los denominadores y resuelve la ecuación resultante.',
+    eq: 'x/3 - (x-1)/2 = 1',
+    choices: ['x = -3', 'x = 3', 'x = -1', 'x = 1'],
+    correct: 0,
+    feedback: {
+      ok:  '¡Correcto! m.c.m.=6. → 2x - 3(x-1) = 6 → 2x-3x+3=6 → -x=3 → x=-3.',
+      err: 'm.c.m.(3,2)=6. Multiplicando: 2x - 3(x-1) = 6 → 2x-3x+3=6 → x=-3.',
+    },
+    steps: ['m.c.m.(3,2) = 6','×6: 2x - 3(x-1) = 6','2x - 3x + 3 = 6','-x = 3 → x = -3'],
+    points: 140,
+  },
+  {
+    cat: 'fracciones',
+    type: 'Con Fracciones',
+    kind: 'mc',
+    problem: 'Esta ecuación con fracciones da lugar a una ecuación de 2° grado. ¿Cuáles son sus soluciones?',
+    eq: '1/x + 1/(x+1) = 1  (x ≠ 0, x ≠ -1)',
+    choices: ['x₁=(-1+√5)/2, x₂=(-1-√5)/2', 'x₁=1, x₂=-1', 'x₁=0, x₂=1', 'x₁=2, x₂=-3'],
+    correct: 0,
+    feedback: {
+      ok:  'Excelente. m.c.m.=x(x+1). → (x+1)+x=x(x+1) → 2x+1=x²+x → x²-x-1=0. Δ=5.',
+      err: 'Mult. por x(x+1): (x+1)+x=x(x+1) → 2x+1=x²+x → x²-x-1=0. x=(1±√5)/2.',
+    },
+    steps: ['m.c.m. = x(x+1)','(x+1) + x = x(x+1)','2x + 1 = x² + x','x² - x - 1 = 0','x = (1 ± √5) / 2'],
+    points: 180,
+  },
+
+  // === MIXTO extras ===
+  {
+    cat: 'mixto',
+    type: 'Problema',
+    kind: 'mc',
+    problem: 'Un rectángulo tiene base x y altura (x-2). Su área es 15. ¿Cuánto mide la base?',
+    eq: 'x(x - 2) = 15',
+    choices: ['x = 5', 'x = -3', 'x = 3', 'x = 15'],
+    correct: 0,
+    feedback: {
+      ok:  'Perfecto. x²-2x-15=0. Δ=4+60=64. x=(2±8)/2 → x=5 o x=-3. Como mide longitud, x=5.',
+      err: 'x²-2x=15 → x²-2x-15=0. Δ=4+60=64. x=(2±8)/2 → x=5 (la negativa no vale).',
+    },
+    steps: ['x(x-2) = 15 → x²-2x-15=0','Δ = 4+60 = 64','x = (2±8)/2','x=5 (positiva) o x=-3 (no válida)'],
+    points: 150,
+  },
+  {
+    cat: 'mixto',
+    type: 'Problema',
+    kind: 'mc',
+    problem: 'El cuadrado de un número más el triple de ese número es igual a 10. ¿Cuál es el número positivo?',
+    eq: 'x² + 3x = 10',
+    choices: ['x = 2', 'x = -5', 'x = 5', 'x = -2'],
+    correct: 0,
+    feedback: {
+      ok:  'Correcto. x²+3x-10=0. Δ=9+40=49. x=(-3±7)/2 → x=2 o x=-5. El positivo es 2.',
+      err: 'x²+3x-10=0. Δ=9+40=49. x=(-3±7)/2 → x=2 o x=-5. El número positivo es 2.',
+    },
+    steps: ['x²+3x-10 = 0','Δ = 9+40 = 49','x = (-3±7)/2','x=2 (positivo) o x=-5'],
+    points: 150,
+  },
+];
+
+// =============================================
+// GAME STATE
+// =============================================
+let state = {
+  cat: 'completas',
+  questions: [],
+  current: 0,
+  score: 0,
+  lives: 3,
+  correct: 0,
+  wrong: 0,
+  answered: false,
+  timer: 30,
+  timerInterval: null,
+  totalTime: 0,
+  hintUsed: false,
+};
+
+function selectCat(el) {
+  document.querySelectorAll('.category-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.cat = el.dataset.cat;
+}
+
+function getQuestions(cat) {
+  let pool;
+  if (cat === 'mixto') {
+    pool = allQuestions;
+  } else {
+    pool = allQuestions.filter(q => q.cat === cat || q.cat === 'mixto');
+    if (pool.length < 4) pool = allQuestions;
+  }
+  // Shuffle and pick 6-8
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, Math.min(8, shuffled.length));
+}
+
+function startGame() {
+  state.questions = getQuestions(state.cat);
+  state.current = 0;
+  state.score = 0;
+  state.lives = 3;
+  state.correct = 0;
+  state.wrong = 0;
+  state.totalTime = 0;
+
+  document.getElementById('screen-start').style.display = 'none';
+  document.getElementById('screen-game').style.display = 'block';
+  document.getElementById('hud').style.display = 'flex';
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = state.questions[state.current];
+  state.answered = false;
+  state.hintUsed = false;
+
+  // Progress
+  const pct = (state.current / state.questions.length) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('q-counter').textContent = `Pregunta ${state.current+1} / ${state.questions.length}`;
+  document.getElementById('q-type-badge').textContent = q.type;
+  document.getElementById('hud-score').textContent = state.score;
+
+  // Lives
+  document.getElementById('hud-lives').textContent = '❤️'.repeat(state.lives) + '🖤'.repeat(3-state.lives);
+
+  // Body
+  const body = document.getElementById('qcard-body');
+  let html = `<div class="problem-text">${q.problem}</div>`;
+  html += `<div class="equation-display">${q.eq}</div>`;
+
+  if (q.kind === 'mc') {
+    html += `<div class="choices-grid">`;
+    q.choices.forEach((c, i) => {
+      html += `<button class="choice-btn" id="choice-${i}" onclick="selectChoice(${i})">${c}</button>`;
+    });
+    html += `</div>`;
+  } else {
+    html += `<div class="answer-input-wrap">
+      <input class="answer-input" id="answer-input" type="text" placeholder="Tu respuesta..." onkeydown="if(event.key==='Enter')checkAnswer()">
+      <button class="btn btn-check" onclick="checkAnswer()">→</button>
+    </div>`;
+    if (q.hint) {
+      html += `<div class="hint-text hidden" id="hint-box">💡 ${q.hint}</div>`;
+    }
+  }
+
+  html += `<div class="feedback-box" id="feedback-box"><h4 id="feedback-title"></h4><p id="feedback-msg"></p>
+    <div class="steps-section hidden" id="steps-section">
+      <h5>📋 Solución paso a paso</h5>
+      <ol id="steps-list"></ol>
+    </div>
+  </div>`;
+
+  body.innerHTML = html;
+
+  // Buttons
+  const btnHint = document.getElementById('btn-hint');
+  const btnCheck = document.getElementById('btn-check');
+  const btnNext = document.getElementById('btn-next');
+
+  btnHint.classList.toggle('hidden', q.kind !== 'input' || !q.hint);
+  btnCheck.classList.remove('hidden');
+  btnNext.classList.add('hidden');
+
+  // Timer
+  startTimer();
+}
+
+let selectedChoice = null;
+
+function selectChoice(i) {
+  if (state.answered) return;
+  selectedChoice = i;
+  document.querySelectorAll('.choice-btn').forEach((btn, idx) => {
+    btn.style.background = idx === i ? '#e8f0fe' : '';
+    btn.style.borderColor = idx === i ? 'var(--blue)' : '';
+  });
+}
+
+function startTimer() {
+  clearInterval(state.timerInterval);
+  state.timer = 30;
+  updateTimerUI();
+  state.timerInterval = setInterval(() => {
+    state.timer--;
+    state.totalTime++;
+    updateTimerUI();
+    if (state.timer <= 0) {
+      clearInterval(state.timerInterval);
+      timeOut();
+    }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  document.getElementById('hud-time').textContent = state.timer;
+  const offset = 113 * (1 - state.timer/30);
+  document.getElementById('timer-circle').style.strokeDashoffset = offset;
+  document.getElementById('timer-circle').style.stroke = state.timer <= 10 ? '#e03c3c' : '#e8a30a';
+}
+
+function timeOut() {
+  if (state.answered) return;
+  state.answered = true;
+  const q = state.questions[state.current];
+  state.lives--;
+  state.wrong++;
+  showFeedback(false, '⏱ ¡Tiempo agotado! ' + q.feedback.err, q);
+}
+
+function showHint() {
+  const hint = document.getElementById('hint-box');
+  if (hint) hint.classList.remove('hidden');
+  state.hintUsed = true;
+}
+
+function checkAnswer() {
+  if (state.answered) return;
+  const q = state.questions[state.current];
+
+  let correct = false;
+
+  if (q.kind === 'mc') {
+    if (selectedChoice === null) return;
+    correct = selectedChoice === q.correct;
+    document.querySelectorAll('.choice-btn').forEach((btn, i) => {
+      btn.disabled = true;
+      if (i === q.correct) btn.classList.add('correct');
+      else if (i === selectedChoice && !correct) btn.classList.add('wrong');
+    });
+    selectedChoice = null;
+  } else {
+    const input = document.getElementById('answer-input');
+    const val = input.value.trim().replace(',', '.');
+    const accepted = [q.correct, ...(q.altCorrect || [])];
+    correct = accepted.some(a => a.toLowerCase() === val.toLowerCase());
+    input.disabled = true;
+    input.classList.add(correct ? 'correct' : 'wrong');
+  }
+
+  state.answered = true;
+  clearInterval(state.timerInterval);
+  state.totalTime += (30 - state.timer);
+
+  if (correct) {
+    const bonus = state.hintUsed ? Math.floor(q.points * 0.6) : q.points;
+    const timeBonus = Math.floor(state.timer * 2);
+    state.score += bonus + timeBonus;
+    state.correct++;
+    showFeedback(true, `+${bonus + timeBonus} pts — ` + q.feedback.ok, q);
+  } else {
+    state.lives--;
+    state.wrong++;
+    showFeedback(false, q.feedback.err, q);
+  }
+
+  document.getElementById('hud-score').textContent = state.score;
+  document.getElementById('hud-lives').textContent = '❤️'.repeat(Math.max(0,state.lives)) + '🖤'.repeat(Math.max(0,3-state.lives));
+
+  document.getElementById('btn-check').classList.add('hidden');
+  document.getElementById('btn-next').classList.remove('hidden');
+
+  if (state.lives <= 0) {
+    document.getElementById('btn-next').textContent = 'Ver resultado →';
+    document.getElementById('btn-next').onclick = showResult;
+  }
+}
+
+function showFeedback(ok, msg, q) {
+  const box = document.getElementById('feedback-box');
+  box.style.display = 'block';
+  box.className = 'feedback-box ' + (ok ? 'correct' : 'wrong');
+  document.getElementById('feedback-title').textContent = ok ? '✅ ¡Correcto!' : '❌ Incorrecto';
+  document.getElementById('feedback-msg').textContent = msg;
+
+  // Steps
+  if (q.steps && q.steps.length) {
+    const sec = document.getElementById('steps-section');
+    sec.classList.remove('hidden');
+    const list = document.getElementById('steps-list');
+    list.innerHTML = q.steps.map(s => `<li>${s}</li>`).join('');
+  }
+}
+
+function nextQuestion() {
+  if (state.lives <= 0) { showResult(); return; }
+  state.current++;
+  if (state.current >= state.questions.length) {
+    showResult();
+  } else {
+    document.getElementById('question-card').style.animation = 'none';
+    requestAnimationFrame(() => {
+      document.getElementById('question-card').style.animation = '';
+      renderQuestion();
+    });
+  }
+}
+
+function showResult() {
+  clearInterval(state.timerInterval);
+  document.getElementById('screen-game').style.display = 'none';
+  document.getElementById('hud').style.display = 'none';
+  document.getElementById('screen-result').style.display = 'block';
+
+  const total = state.questions.length;
+  const pct = state.correct / total;
+
+  let trophy, title, stars;
+  if (pct >= 0.85)        { trophy='🏆'; title='¡Maestro del Álgebra!'; stars='⭐⭐⭐'; }
+  else if (pct >= 0.6)    { trophy='🥈'; title='¡Muy buen trabajo!';    stars='⭐⭐'; }
+  else if (pct >= 0.35)   { trophy='🥉'; title='Sigue practicando';      stars='⭐'; }
+  else                     { trophy='📚'; title='¡A estudiar más!';       stars=''; }
+
+  document.getElementById('result-trophy').textContent = trophy;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-stars').textContent = stars;
+  document.getElementById('result-score').textContent = state.score;
+  document.getElementById('res-correct').textContent = state.correct;
+  document.getElementById('res-wrong').textContent = state.wrong;
+  document.getElementById('res-time').textContent = state.totalTime + 's';
+
+  if (pct >= 0.7) launchConfetti();
+}
+
+function launchConfetti() {
+  const colors = ['#e8a30a','#1a5fb4','#2a9d5c','#e03c3c','#0f0e17','#ffd966'];
+  for (let i = 0; i < 80; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.cssText = `
+        left:${Math.random()*100}vw;
+        top:-20px;
+        background:${colors[Math.floor(Math.random()*colors.length)]};
+        width:${6+Math.random()*8}px;
+        height:${6+Math.random()*8}px;
+        border-radius:${Math.random()>0.5?'50%':'2px'};
+        animation-duration:${2+Math.random()*3}s;
+        animation-delay:${Math.random()*1.5}s;
+      `;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 5000);
+    }, i * 30);
+  }
+}
+
+function restartGame() {
+  document.getElementById('screen-result').style.display = 'none';
+  document.getElementById('screen-game').style.display = 'block';
+  document.getElementById('hud').style.display = 'flex';
+  state.questions = getQuestions(state.cat);
+  state.current = 0;
+  state.score = 0;
+  state.lives = 3;
+  state.correct = 0;
+  state.wrong = 0;
+  state.totalTime = 0;
+  renderQuestion();
+}
+
+function goHome() {
+  clearInterval(state.timerInterval);
+  document.getElementById('screen-result').style.display = 'none';
+  document.getElementById('screen-game').style.display = 'none';
+  document.getElementById('hud').style.display = 'none';
+  document.getElementById('screen-start').style.display = 'block';
+}
+</script>
+</body>
+</html>
